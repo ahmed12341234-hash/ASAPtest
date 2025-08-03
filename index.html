@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Residential Application Form</title>
+    <!-- Use Tailwind CSS for a modern, responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-lg bg-white p-8 rounded-2xl shadow-xl border border-gray-200">
+        <h1 class="text-3xl font-bold text-gray-800 text-center mb-6">Application Form</h1>
+        <p class="text-gray-500 text-center mb-8">Please fill out your details to get started.</p>
+        
+        <!-- The form itself. The action attribute has been replaced with your Formspree endpoint -->
+        <!-- The data-submit-status is a custom attribute to track the submission state -->
+        <form id="contact-form" action="https://formspree.io/f/xanbdkwn" method="POST" class="space-y-6">
+            <!-- Full Name Field -->
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                <input type="text" id="name" name="name" required placeholder="John Doe"
+                       class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition-colors">
+            </div>
+
+            <!-- Phone Number Field -->
+            <div>
+                <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                <input type="tel" id="phone" name="phone_number" required placeholder="e.g., 055-123-4567"
+                       class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition-colors">
+            </div>
+
+            <!-- Residential Complex Name Field -->
+            <div>
+                <label for="complex" class="block text-sm font-medium text-gray-700">Residential Complex Name</label>
+                <input type="text" id="complex" name="residential_complex" required placeholder="Khalid Complex"
+                       class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition-colors">
+            </div>
+
+            <!-- Floor and Apartment Number Fields -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label for="floor" class="block text-sm font-medium text-gray-700">Floor</label>
+                    <input type="number" id="floor" name="floor" required placeholder="e.g., 5"
+                           class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                </div>
+                <div>
+                    <label for="apartment" class="block text-sm font-medium text-gray-700">Apartment</label>
+                    <input type="text" id="apartment" name="apartment" required placeholder="e.g., A-301"
+                           class="mt-1 block w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submit-btn"
+                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 transform active:scale-95">
+                Submit
+            </button>
+        </form>
+
+        <!-- Message Box for user feedback -->
+        <div id="message-box" class="mt-6 hidden p-4 rounded-lg text-center font-medium" role="alert"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('contact-form');
+        const messageBox = document.getElementById('message-box');
+        const submitBtn = document.getElementById('submit-btn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent the default form submission
+
+            // Clear previous messages and show loading state
+            messageBox.style.display = 'block';
+            messageBox.className = 'mt-6 p-4 rounded-lg text-center font-medium bg-blue-100 text-blue-800';
+            messageBox.textContent = 'Submitting your data...';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            submitBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+            submitBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+
+            // Use the fetch API to submit the form data
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    // Success case
+                    messageBox.className = 'mt-6 p-4 rounded-lg text-center font-medium bg-green-100 text-green-800';
+                    messageBox.textContent = 'Success! Your information has been submitted. Thank you!';
+                    form.reset(); // Clear the form fields
+                } else {
+                    // Error case
+                    messageBox.className = 'mt-6 p-4 rounded-lg text-center font-medium bg-red-100 text-red-800';
+                    messageBox.textContent = 'Oops! There was a problem. Please try again.';
+                }
+            } catch (error) {
+                // Catch network errors
+                messageBox.className = 'mt-6 p-4 rounded-lg text-center font-medium bg-red-100 text-red-800';
+                messageBox.textContent = 'Network error. Please check your internet connection.';
+                console.error('Submission error:', error);
+            } finally {
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit';
+                submitBtn.classList.remove('bg-gray-400', 'cursor-not-allowed');
+                submitBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            }
+        });
+    </script>
+</body>
+</html>
